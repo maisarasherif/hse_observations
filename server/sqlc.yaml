@@ -1,0 +1,31 @@
+version: "2"
+
+sql:
+  - engine: "postgresql"
+    schema: "./db/migrations"
+    queries: "./db/queries"
+    gen:
+      go:
+        package: "db"
+        out: "./db/generated"
+        sql_package: "pgx/v5"
+        emit_json_tags: true
+        emit_prepared_queries: true
+        emit_interface: true
+        emit_exact_table_names: false
+
+        overrides:
+          # observation_date is NOT NULL → plain time.Time is fine
+          - column: "observations.observation_date"
+            go_type: "time.Time"
+ 
+          # closing_date IS NULL → must use pgtype.Date
+          - column: "observations.closing_date"
+            go_type:
+              import: "github.com/jackc/pgx/v5/pgtype"
+              type: "Date"
+ 
+          # submitted_at is NOT NULL → plain time.Time
+          - column: "observations.submitted_at"
+            go_type: "time.Time"
+ 
